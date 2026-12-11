@@ -12,21 +12,16 @@ import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.OIConstants;
 import frc.robot.subsystems.DriveSubsystem;
 
-/**
- * Connects the controller to the robot.
- *
- * <p>Driver controller (Xbox, USB port 0 in the Driver Station):
- *
- * <ul>
- *   <li>Left stick: drive (field-relative)
- *   <li>Right stick left/right: rotate
- *   <li>D-pad up / down / right / left: drive forward / backward / right / left at a fixed speed
- *   <li>Hold left bumper: robot-relative driving
- *   <li>Hold right bumper: slow mode
- *   <li>Hold X: lock the wheels in an X
- *   <li>Start: make the direction the robot faces right now "forward" (zero heading)
- * </ul>
- */
+// hooks the controller up to the robot
+//
+// driver controller (xbox, usb port 0 in the driver station):
+//   left stick - drive (field relative)
+//   right stick left/right - rotate
+//   d-pad up/down/right/left - drive forward/backward/right/left at a set speed
+//   hold left bumper - robot relative driving
+//   hold right bumper - slow mode
+//   hold x - lock the wheels in an x
+//   start - whatever way the robot is facing right now becomes "forward" (zeroes the heading)
 public class RobotContainer {
   private final DriveSubsystem m_robotDrive = new DriveSubsystem();
 
@@ -36,8 +31,8 @@ public class RobotContainer {
   public RobotContainer() {
     configureBindings();
 
-    // Joysticks: up on the stick is negative, so negate to make "up" = forward.
-    // Left on a stick is negative, so negate to make "left" = +Y and counter-clockwise rotation.
+    // pushing a stick up gives a negative number, so we flip it so up = forward.
+    // same with left, so left = +y and counter clockwise rotation
     m_robotDrive.setDefaultCommand(
         m_robotDrive.driveCommand(
             () -> -applyDeadband(m_driverController.getLeftY()) * speedScale(),
@@ -47,8 +42,8 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    // D-pad: drive in one direction at a fixed speed while held. X is +1 forward / -1 backward,
-    // Y is +1 left / -1 right.
+    // d-pad drives one direction at a set speed while you hold it.
+    // x is +1 forward / -1 backward, y is +1 left / -1 right
     m_driverController.povUp().whileTrue(dpadDriveCommand(1, 0));
     m_driverController.povDown().whileTrue(dpadDriveCommand(-1, 0));
     m_driverController.povRight().whileTrue(dpadDriveCommand(0, -1));
@@ -58,10 +53,8 @@ public class RobotContainer {
     m_driverController.start().onTrue(m_robotDrive.zeroHeadingCommand());
   }
 
-  /**
-   * Drive at the D-pad speed in one direction. The right stick still rotates, and the bumpers still
-   * work (robot-relative / slow mode).
-   */
+  // drives one direction at the d-pad speed. the right stick still rotates and the bumpers
+  // still work (robot relative / slow mode)
   private Command dpadDriveCommand(double x, double y) {
     return m_robotDrive
         .driveCommand(
@@ -72,12 +65,12 @@ public class RobotContainer {
         .withName("D-pad Drive");
   }
 
-  /** Right stick left/right, with deadband and slow mode. Positive = counter-clockwise. */
+  // right stick left/right with the deadband and slow mode. positive = counter clockwise
   private double rotationInput() {
     return -applyDeadband(m_driverController.getRightX()) * speedScale();
   }
 
-  /** Field-relative unless the left bumper is held. */
+  // field relative unless the left bumper is held
   private boolean isFieldRelative() {
     return !m_driverController.getHID().getLeftBumperButton();
   }
@@ -92,7 +85,7 @@ public class RobotContainer {
         : 1.0;
   }
 
-  /** The command to run in autonomous. Swerve-only robot, so nothing for now. */
+  // the auto command. it's just the swerve right now so there's no auto yet
   public Command getAutonomousCommand() {
     return Commands.none();
   }

@@ -8,42 +8,34 @@ import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 
-/**
- * The methods in this class are called automatically corresponding to each mode, as described in
- * the TimedRobot documentation. If you change the name of this class or the package after creating
- * this project, you must also update the Main.java file in the project.
- */
+// the methods here get called automatically for each mode (see the TimedRobot docs).
+// if you rename this class or the package, update Main.java too
 public class Robot extends TimedRobot {
   private Command m_autonomousCommand;
 
   private final RobotContainer m_robotContainer;
 
-  /**
-   * This function is run when the robot is first started up and should be used for any
-   * initialization code.
-   */
+  // runs once when the robot turns on
   public Robot() {
-    // Instantiate our RobotContainer. This will perform all our button bindings.
+    // makes the robot container, which sets up all the controller buttons
     m_robotContainer = new RobotContainer();
   }
 
-  /**
-   * This function is called every 20 ms, no matter the mode. Runs the command scheduler, which
-   * polls buttons, runs commands, and calls every subsystem's periodic() method.
-   */
+  // runs every 20 ms in every mode. runs the command scheduler, which checks the buttons, runs
+  // the commands and calls every subsystem's periodic()
   @Override
   public void robotPeriodic() {
     CommandScheduler.getInstance().run();
   }
 
-  /** This function is called once each time the robot enters Disabled mode. */
+  // runs once every time the robot gets disabled
   @Override
   public void disabledInit() {}
 
   @Override
   public void disabledPeriodic() {}
 
-  /** This autonomous runs the autonomous command selected by your {@link RobotContainer} class. */
+  // starts the auto command from RobotContainer
   @Override
   public void autonomousInit() {
     m_autonomousCommand = m_robotContainer.getAutonomousCommand();
@@ -53,37 +45,37 @@ public class Robot extends TimedRobot {
     }
   }
 
-  /** This function is called periodically during autonomous. */
+  // runs every 20 ms during auto
   @Override
   public void autonomousPeriodic() {}
 
   @Override
   public void teleopInit() {
-    // Stop the autonomous command when teleop starts.
+    // stop auto when teleop starts
     if (m_autonomousCommand != null) {
       m_autonomousCommand.cancel();
     }
   }
 
-  /** This function is called periodically during operator control. */
+  // runs every 20 ms during teleop
   @Override
   public void teleopPeriodic() {}
 
   @Override
   public void testInit() {
-    // Cancels all running commands at the start of test mode.
+    // cancel everything when test mode starts
     CommandScheduler.getInstance().cancelAll();
   }
 
-  /** This function is called periodically during test mode. */
+  // runs every 20 ms during test mode
   @Override
   public void testPeriodic() {}
 
-  /** This function is called once when the robot is first started up. */
+  // runs once when the simulation starts
   @Override
   public void simulationInit() {}
 
-  /** This function is called periodically whilst in simulation. */
+  // runs every 20 ms in simulation
   @Override
   public void simulationPeriodic() {}
 }

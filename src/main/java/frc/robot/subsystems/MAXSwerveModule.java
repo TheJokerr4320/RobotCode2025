@@ -17,10 +17,8 @@ import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import frc.robot.Configs;
 
-/**
- * One REV MAXSwerve module: a NEO + SPARK MAX for driving, a NEO + SPARK MAX for turning, and a
- * Through Bore absolute encoder plugged into the turning SPARK MAX.
- */
+// one rev maxswerve module: neo + spark max for driving, neo + spark max for turning, and a
+// through bore encoder plugged into the turning spark max
 public class MAXSwerveModule {
   private final SparkMax m_drivingSpark;
   private final SparkMax m_turningSpark;
@@ -35,11 +33,11 @@ public class MAXSwerveModule {
   private SwerveModuleState m_desiredState = new SwerveModuleState(0.0, new Rotation2d());
 
   /**
-   * Creates the module and sends its configuration to both SPARK MAX controllers.
+   * makes the module and sends the config to both spark maxes
    *
-   * @param drivingCANId CAN ID of the driving SPARK MAX
-   * @param turningCANId CAN ID of the turning SPARK MAX
-   * @param chassisAngularOffset how this module is rotated relative to the chassis, in radians
+   * @param drivingCANId can id of the driving spark max
+   * @param turningCANId can id of the turning spark max
+   * @param chassisAngularOffset how the module is turned compared to the chassis, in radians
    */
   public MAXSwerveModule(int drivingCANId, int turningCANId, double chassisAngularOffset) {
     m_drivingSpark = new SparkMax(drivingCANId, MotorType.kBrushless);
@@ -51,8 +49,8 @@ public class MAXSwerveModule {
     m_drivingClosedLoopController = m_drivingSpark.getClosedLoopController();
     m_turningClosedLoopController = m_turningSpark.getClosedLoopController();
 
-    // Reset each SPARK to a known state, apply our config, and save it so it survives a power
-    // cycle.
+    // reset each spark to a known state, apply our config and save it so it stays after a
+    // power cycle
     m_drivingSpark.configure(
         Configs.MAXSwerveModule.drivingConfig,
         ResetMode.kResetSafeParameters,
@@ -67,46 +65,44 @@ public class MAXSwerveModule {
     m_drivingEncoder.setPosition(0);
   }
 
-  /** Current speed (m/s) and angle of the module, relative to the chassis. */
+  // current speed (m/s) and angle of the module, compared to the chassis
   public SwerveModuleState getState() {
     return new SwerveModuleState(
         m_drivingEncoder.getVelocity(),
         new Rotation2d(m_turningEncoder.getPosition() - m_chassisAngularOffset));
   }
 
-  /** Distance driven (m) and angle of the module, relative to the chassis. */
+  // distance driven (m) and angle of the module, compared to the chassis
   public SwerveModulePosition getPosition() {
     return new SwerveModulePosition(
         m_drivingEncoder.getPosition(),
         new Rotation2d(m_turningEncoder.getPosition() - m_chassisAngularOffset));
   }
 
-  /** The last state we asked this module to go to (relative to the chassis). */
+  // the last state we told this module to go to (compared to the chassis)
   public SwerveModuleState getDesiredState() {
     return m_desiredState;
   }
 
-  /**
-   * Raw absolute encoder reading in radians (0 to 2*pi), before the chassis offset. Shown on the
-   * dashboard to help check encoder calibration.
-   */
+  // raw absolute encoder reading in radians (0 to 2pi), before the chassis offset.
+  // it's on the dashboard so we can check the encoder calibration
   public double getRawTurningPosition() {
     return m_turningEncoder.getPosition();
   }
 
   /**
-   * Tell the module where to point and how fast to drive.
+   * tells the module where to point and how fast to drive
    *
-   * @param desiredState desired speed (m/s) and angle, relative to the chassis
+   * @param desiredState speed (m/s) and angle we want, compared to the chassis
    */
   public void setDesiredState(SwerveModuleState desiredState) {
-    // Convert from "relative to chassis" to "relative to this module's encoder".
+    // change it from "compared to the chassis" to "compared to this module's encoder"
     SwerveModuleState correctedDesiredState = new SwerveModuleState();
     correctedDesiredState.speedMetersPerSecond = desiredState.speedMetersPerSecond;
     correctedDesiredState.angle =
         desiredState.angle.plus(Rotation2d.fromRadians(m_chassisAngularOffset));
 
-    // Never turn more than 90 degrees: flip the wheel direction instead.
+    // never turn more than 90 degrees, flip the wheel direction instead
     correctedDesiredState.optimize(new Rotation2d(m_turningEncoder.getPosition()));
 
     m_drivingClosedLoopController.setSetpoint(
@@ -117,7 +113,7 @@ public class MAXSwerveModule {
     m_desiredState = desiredState;
   }
 
-  /** Zero the driving encoder (distance driven). */
+  // zeroes the driving encoder (distance driven)
   public void resetEncoders() {
     m_drivingEncoder.setPosition(0);
   }

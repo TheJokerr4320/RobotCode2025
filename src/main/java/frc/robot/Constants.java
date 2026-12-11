@@ -8,18 +8,13 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.util.Units;
 
-/**
- * All the numbers that describe our robot live here.
- *
- * <p>Robot: Team 4320 "The Joker" 2025 swerve drivetrain. REV MAXSwerve modules, each with a NEO
- * driving motor, a NEO turning motor, two SPARK MAX controllers, and a REV Through Bore encoder
- * plugged into the turning SPARK MAX. Gyro: navX on the roboRIO MXP port.
- *
- * <p>Anything marked "TODO" still needs the real value from the robot.
- */
+// all the numbers for the robot go here
+// 4320 the joker 2025 swerve: 4 rev maxswerve modules (neo + spark max for driving, neo + spark max
+// for turning, through bore encoder plugged into the turning spark max), navx on the mxp port
+// anything with a TODO still needs the real value from the robot
 public final class Constants {
   public static final class DriveConstants {
-    //  SPARK MAX CAN IDs  (TODO: replace with the real IDs from the robot)
+    // spark max can ids (TODO: put in the real ids from the robot)
     public static final int kFrontLeftDrivingCanId = 11;
     public static final int kFrontLeftTurningCanId = 10;
 
@@ -32,21 +27,17 @@ public final class Constants {
     public static final int kRearRightDrivingCanId = 17;
     public static final int kRearRightTurningCanId = 16;
 
-    // ------------------------------------------------------------------
-    //  Speed limits. These are the speeds we ALLOW, not the robot's true maximum.
-    // ------------------------------------------------------------------
+    // the speeds we allow, not the real top speed of the robot
     public static final double kMaxSpeedMetersPerSecond = 4.8;
     public static final double kMaxAngularSpeed = 2 * Math.PI; // radians per second
 
-    // ------------------------------------------------------------------
-    //  Chassis size (TODO: measure). Distances are between the CENTERS of the wheels.
-    // ------------------------------------------------------------------
-    // Left wheel to right wheel
+    // chassis size (TODO: measure it). measured between the centers of the wheels
+    // left wheel to right wheel
     public static final double kTrackWidth = Units.inchesToMeters(26.5);
-    // Front wheel to back wheel
+    // front wheel to back wheel
     public static final double kWheelBase = Units.inchesToMeters(26.5);
 
-    // Module order everywhere in this code: front-left, front-right, rear-left, rear-right.
+    // module order everywhere in the code: front left, front right, rear left, rear right
     public static final SwerveDriveKinematics kDriveKinematics =
         new SwerveDriveKinematics(
             new Translation2d(kWheelBase / 2, kTrackWidth / 2),
@@ -54,38 +45,36 @@ public final class Constants {
             new Translation2d(-kWheelBase / 2, kTrackWidth / 2),
             new Translation2d(-kWheelBase / 2, -kTrackWidth / 2));
 
-    // How each module is rotated relative to the chassis, in radians. These are REV's standard
-    // MAXSwerve values and are correct if every module's absolute encoder was zeroed with the
-    // REV calibration tool (or REV Hardware Client) with the module in REV's reference position.
+    // how each module is turned compared to the chassis, in radians. these are the normal rev
+    // maxswerve values, they're right as long as every encoder was zeroed with rev's calibration
+    // tool (or the rev hardware client)
     public static final double kFrontLeftChassisAngularOffset = -Math.PI / 2;
     public static final double kFrontRightChassisAngularOffset = 0;
     public static final double kRearLeftChassisAngularOffset = Math.PI;
     public static final double kRearRightChassisAngularOffset = Math.PI / 2;
 
-    // Set to true if the robot turns the wrong way / field-relative driving is mirrored.
+    // set to true if the robot turns the wrong way or field relative is mirrored
     public static final boolean kGyroReversed = false;
 
-    // Joystick multiplier while the "slow mode" button is held.
+    // speed multiplier while holding slow mode
     public static final double kSlowModeScale = 0.4;
 
-    // How fast the D-pad drives, as a fraction of kMaxSpeedMetersPerSecond (0.3 = 30%).
+    // d-pad driving speed, 0.3 = 30% of kMaxSpeedMetersPerSecond
     public static final double kDpadSpeed = 0.3;
   }
 
   public static final class ModuleConstants {
-    // The MAXSwerve driving pinion: 12T, 13T or 14T (TODO: check on the robot).
-    // More teeth = faster robot.
+    // driving pinion, 12, 13 or 14 teeth (TODO: check on the robot). more teeth = faster
     public static final int kDrivingMotorPinionTeeth = 14;
 
-    // Calculations for the driving motor's conversion factors and feedforward.
+    // math for the driving motor conversion factors and feedforward
     public static final double kDrivingMotorFreeSpeedRps = NeoMotorConstants.kFreeSpeedRpm / 60;
     public static final double kWheelDiameterMeters = Units.inchesToMeters(3);
     public static final double kWheelCircumferenceMeters = kWheelDiameterMeters * Math.PI;
-    // 45 teeth on the wheel's bevel gear, 22 teeth on the first-stage spur gear,
-    // 15 teeth on the bevel pinion.
+    // 45 tooth bevel gear on the wheel, 22 tooth spur gear, 15 tooth bevel pinion
     public static final double kDrivingMotorReduction =
         (45.0 * 22) / (kDrivingMotorPinionTeeth * 15);
-    // Wheel free speed in meters per second.
+    // wheel free speed in meters per second
     public static final double kDriveWheelFreeSpeedMetersPerSecond =
         (kDrivingMotorFreeSpeedRps * kWheelCircumferenceMeters) / kDrivingMotorReduction;
 

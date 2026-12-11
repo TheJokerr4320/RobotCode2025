@@ -23,7 +23,7 @@ import frc.robot.Constants.DriveConstants;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 
-/** The swerve drivetrain: four MAXSwerve modules and a navX gyro. */
+// the swerve drive: 4 maxswerve modules and the navx
 public class DriveSubsystem extends SubsystemBase {
   private final MAXSwerveModule m_frontLeft =
       new MAXSwerveModule(
@@ -49,17 +49,17 @@ public class DriveSubsystem extends SubsystemBase {
           DriveConstants.kRearRightTurningCanId,
           DriveConstants.kRearRightChassisAngularOffset);
 
-  // Same order as the kinematics in Constants: FL, FR, RL, RR.
+  // same order as the kinematics in Constants: fl, fr, rl, rr
   private final MAXSwerveModule[] m_modules = {m_frontLeft, m_frontRight, m_rearLeft, m_rearRight};
   private static final String[] kModuleNames = {"FrontLeft", "FrontRight", "RearLeft", "RearRight"};
 
-  // navX plugged into the roboRIO's MXP port.
+  // navx plugged into the mxp port on the roborio
   private final AHRS m_gyro = new AHRS(NavXComType.kMXP_SPI);
 
   private final SwerveDriveOdometry m_odometry;
   private final Field2d m_field = new Field2d();
 
-  // Module states for AdvantageScope's swerve view.
+  // module states for the swerve view in advantagescope
   private final StructArrayPublisher<SwerveModuleState> m_measuredStatesPublisher =
       NetworkTableInstance.getDefault()
           .getStructArrayTopic("Swerve/MeasuredStates", SwerveModuleState.struct)
@@ -96,17 +96,15 @@ public class DriveSubsystem extends SubsystemBase {
     }
   }
 
-  // ------------------------------------------------------------------
-  //  Driving
-  // ------------------------------------------------------------------
+  // driving
 
   /**
-   * Drive the robot.
+   * drives the robot
    *
    * @param xSpeed forward speed, -1 to 1 (positive = forward)
    * @param ySpeed sideways speed, -1 to 1 (positive = left)
-   * @param rot rotation speed, -1 to 1 (positive = counter-clockwise)
-   * @param fieldRelative true = speeds are relative to the field, false = relative to the robot
+   * @param rot rotation speed, -1 to 1 (positive = counter clockwise)
+   * @param fieldRelative true = relative to the field, false = relative to the robot
    */
   public void drive(double xSpeed, double ySpeed, double rot, boolean fieldRelative) {
     double xSpeedMetersPerSecond = xSpeed * DriveConstants.kMaxSpeedMetersPerSecond;
@@ -120,14 +118,14 @@ public class DriveSubsystem extends SubsystemBase {
             : new ChassisSpeeds(
                 xSpeedMetersPerSecond, ySpeedMetersPerSecond, rotRadiansPerSecond);
 
-    // Correct for drift when driving and turning at the same time.
+    // fixes the drift you get when driving and turning at the same time
     speeds = ChassisSpeeds.discretize(speeds, 0.02);
 
     SwerveModuleState[] states = DriveConstants.kDriveKinematics.toSwerveModuleStates(speeds);
     setModuleStates(states);
   }
 
-  /** Point the wheels in an X so the robot is hard to push. */
+  // points the wheels in an x so the robot is hard to push
   public void setX() {
     m_frontLeft.setDesiredState(new SwerveModuleState(0, Rotation2d.fromDegrees(45)));
     m_frontRight.setDesiredState(new SwerveModuleState(0, Rotation2d.fromDegrees(-45)));
@@ -135,7 +133,7 @@ public class DriveSubsystem extends SubsystemBase {
     m_rearRight.setDesiredState(new SwerveModuleState(0, Rotation2d.fromDegrees(45)));
   }
 
-  /** Send a state to each module, in the order FL, FR, RL, RR. */
+  // sends a state to each module, in the order fl, fr, rl, rr
   public void setModuleStates(SwerveModuleState[] desiredStates) {
     SwerveDriveKinematics.desaturateWheelSpeeds(
         desiredStates, DriveConstants.kMaxSpeedMetersPerSecond);
@@ -144,35 +142,30 @@ public class DriveSubsystem extends SubsystemBase {
     }
   }
 
-  // ------------------------------------------------------------------
-  //  Position / heading
-  // ------------------------------------------------------------------
+  // position and heading
 
-  /** Where the robot thinks it is on the field. */
+  // where the robot thinks it is on the field
   public Pose2d getPose() {
     return m_odometry.getPoseMeters();
   }
 
-  /** Tell the robot where it is on the field. */
+  // tells the robot where it is on the field
   public void resetOdometry(Pose2d pose) {
     m_odometry.resetPosition(getGyroRotation(), getModulePositions(), pose);
   }
 
-  /** The robot's heading on the field (counter-clockwise positive). */
+  // the robot's heading on the field (counter clockwise is positive)
   public Rotation2d getHeading() {
     return getPose().getRotation();
   }
 
-  /**
-   * Make the direction the robot is facing right now "forward" for field-relative driving. This
-   * resets the odometry heading in software instead of resetting the navX, so it takes effect
-   * immediately.
-   */
+  // makes whatever way the robot is facing right now "forward" for field relative driving.
+  // resets the odometry heading in code instead of resetting the navx so it works right away
   public void zeroHeading() {
     resetOdometry(new Pose2d(getPose().getTranslation(), Rotation2d.kZero));
   }
 
-  /** Zero the driving encoders on all modules. */
+  // zeroes the driving encoders on all the modules
   public void resetEncoders() {
     for (MAXSwerveModule module : m_modules) {
       module.resetEncoders();
@@ -180,7 +173,7 @@ public class DriveSubsystem extends SubsystemBase {
   }
 
   private Rotation2d getGyroRotation() {
-    // getRotation2d() is counter-clockwise positive, which is what WPILib expects.
+    // getRotation2d() is counter clockwise positive, which is what wpilib wants
     Rotation2d rotation = m_gyro.getRotation2d();
     return DriveConstants.kGyroReversed ? rotation.unaryMinus() : rotation;
   }
@@ -209,11 +202,9 @@ public class DriveSubsystem extends SubsystemBase {
     return states;
   }
 
-  // ------------------------------------------------------------------
-  //  Commands
-  // ------------------------------------------------------------------
+  // commands
 
-  /** Drive with joystick values (-1 to 1) until interrupted. */
+  // drives with joystick values (-1 to 1) until something interrupts it
   public Command driveCommand(
       DoubleSupplier xSpeed,
       DoubleSupplier ySpeed,
@@ -229,12 +220,12 @@ public class DriveSubsystem extends SubsystemBase {
         .withName("Drive");
   }
 
-  /** Hold the wheels in an X while this command runs. */
+  // holds the wheels in an x while it runs
   public Command setXCommand() {
     return run(this::setX).withName("X Lock");
   }
 
-  /** Make the current direction "forward". Works while disabled too. */
+  // makes the current direction "forward". works while disabled too
   public Command zeroHeadingCommand() {
     return runOnce(this::zeroHeading).ignoringDisable(true).withName("Zero Heading");
   }
