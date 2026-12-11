@@ -20,6 +20,7 @@ import frc.robot.subsystems.DriveSubsystem;
  * <ul>
  *   <li>Left stick: drive (field-relative)
  *   <li>Right stick left/right: rotate
+ *   <li>D-pad up / down / right / left: drive forward / backward / right / left at a fixed speed
  *   <li>Hold left bumper: robot-relative driving
  *   <li>Hold right bumper: slow mode
  *   <li>Hold X: lock the wheels in an X
@@ -41,13 +42,44 @@ public class RobotContainer {
         m_robotDrive.driveCommand(
             () -> -applyDeadband(m_driverController.getLeftY()) * speedScale(),
             () -> -applyDeadband(m_driverController.getLeftX()) * speedScale(),
-            () -> -applyDeadband(m_driverController.getRightX()) * speedScale(),
-            () -> !m_driverController.getHID().getLeftBumperButton()));
+            this::rotationInput,
+            this::isFieldRelative));
   }
 
   private void configureBindings() {
+    // D-pad: drive in one direction at a fixed speed while held. X is +1 forward / -1 backward,
+    // Y is +1 left / -1 right.
+    m_driverController.povUp().whileTrue(dpadDriveCommand(1, 0));
+    m_driverController.povDown().whileTrue(dpadDriveCommand(-1, 0));
+    m_driverController.povRight().whileTrue(dpadDriveCommand(0, -1));
+    m_driverController.povLeft().whileTrue(dpadDriveCommand(0, 1));
+
     m_driverController.x().whileTrue(m_robotDrive.setXCommand());
     m_driverController.start().onTrue(m_robotDrive.zeroHeadingCommand());
+  }
+
+  /**
+   * Drive at the D-pad speed in one direction. The right stick still rotates, and the bumpers still
+   * work (robot-relative / slow mode).
+   */
+  private Command dpadDriveCommand(double x, double y) {
+    return m_robotDrive
+        .driveCommand(
+            () -> x * DriveConstants.kDpadSpeed * speedScale(),
+            () -> y * DriveConstants.kDpadSpeed * speedScale(),
+            this::rotationInput,
+            this::isFieldRelative)
+        .withName("D-pad Drive");
+  }
+
+  /** Right stick left/right, with deadband and slow mode. Positive = counter-clockwise. */
+  private double rotationInput() {
+    return -applyDeadband(m_driverController.getRightX()) * speedScale();
+  }
+
+  /** Field-relative unless the left bumper is held. */
+  private boolean isFieldRelative() {
+    return !m_driverController.getHID().getLeftBumperButton();
   }
 
   private static double applyDeadband(double value) {

@@ -31,6 +31,8 @@ All of these values are in [`Constants.java`](src/main/java/frc/robot/Constants.
 |---|---|
 | Left stick | Drive (field-relative) |
 | Right stick left/right | Rotate |
+| D-pad up / down | Drive forward / backward (30% speed) |
+| D-pad right / left | Drive right / left (30% speed) |
 | Hold left bumper | Robot-relative driving |
 | Hold right bumper | Slow mode (40%) |
 | Hold X | Lock wheels in an X |

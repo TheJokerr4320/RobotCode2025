@@ -19,9 +19,7 @@ import edu.wpi.first.math.util.Units;
  */
 public final class Constants {
   public static final class DriveConstants {
-    // ------------------------------------------------------------------
     //  SPARK MAX CAN IDs  (TODO: replace with the real IDs from the robot)
-    // ------------------------------------------------------------------
     public static final int kFrontLeftDrivingCanId = 11;
     public static final int kFrontLeftTurningCanId = 10;
 
@@ -69,6 +67,9 @@ public final class Constants {
 
     // Joystick multiplier while the "slow mode" button is held.
     public static final double kSlowModeScale = 0.4;
+
+    // How fast the D-pad drives, as a fraction of kMaxSpeedMetersPerSecond (0.3 = 30%).
+    public static final double kDpadSpeed = 0.3;
   }
 
   public static final class ModuleConstants {
